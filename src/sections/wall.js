@@ -16,7 +16,7 @@ export default function wall({ reel }) {
     discs.forEach((d, i) => {
       const o = wrap(i - st.pos), a = Math.abs(o), s = Math.sign(o), near = Math.min(a, 1), far = Math.max(0, a - 1);
       d.style.transform = `translate3d(${(s * (near * .665 + far * .40) * w).toFixed(1)}px,${(near * w * .012).toFixed(1)}px,${(-near * w * .30 - far * w * .24).toFixed(1)}px) rotateY(${(-s * near * 33).toFixed(2)}deg)`;
-      d.style.zIndex = 100 - Math.round(a * 10); d.style.opacity = clamp(3.15 - a * 1.05); d.style.visibility = a > 3 ? 'hidden' : ''; d.style.setProperty('--dim', (Math.min(a, 2.4) * .2).toFixed(2)); d.tabIndex = a < 2.6 ? 0 : -1;
+      d.style.zIndex = 100 - Math.round(a * 10); d.style.opacity = clamp(3.15 - a * 1.05); d.style.visibility = a > 3 && d !== document.activeElement ? 'hidden' : ''; d.style.setProperty('--dim', (Math.min(a, 2.4) * .2).toFixed(2)); d.tabIndex = i === at ? 0 : -1; // one tab stop, the arrow keys do the rest
     });
   };
   new ResizeObserver(place).observe(flow);

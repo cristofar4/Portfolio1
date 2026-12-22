@@ -46,6 +46,12 @@ const onScroll = () => {
 };
 addEventListener('scroll', onScroll, { passive: true });
 
+/* keyboard: a pinned button counts as on screen for the browser even when the next sheet covers it, so bring its scene back */
+document.addEventListener('focusin', ({ target: t }) => {
+  const s = t.matches(':focus-visible') && t.closest('main > section'); if (!s) return;
+  requestAnimationFrame(() => { const r = t.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('main > section'); if (top && top !== s) goTo(s, { immediate: true }); });
+});
+
 app.reel = reel(app);
 hero(app); laptop(app); wall(app); cases(app); tunes(app); who(app); end(app);
 run(); onScroll();

@@ -111,7 +111,7 @@ const wall = () => {
 <section class="wall sheet" id="playlist" data-tone="dark" style="--a:${f.tint[0]};--b:${f.tint[1]}">
   <div class="wall__room" aria-hidden="true"></div>
   <header class="wall__head">${icon('playlist', 'bold')}<h2>Websites by ${site.name}</h2></header>
-  <div class="flow" role="group" aria-label="${N} websites, playing one at a time">
+  <div class="flow" role="group" aria-label="${N} websites, playing one at a time. Left and right arrow keys change the website.">
     ${playlist.map((id, i) => {
       const p = by(id);
       return `<button class="disc" type="button" data-i="${i}" aria-label="Play ${esc(p.name)}, ${p.kind.toLowerCase()}">
