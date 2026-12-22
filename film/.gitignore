@@ -1,0 +1,9 @@
+plates/
+out/
+look/
+env/
+dl/
+node_modules/
+cap/folio/c*-*/
+snd/*.wav
+__pycache__/

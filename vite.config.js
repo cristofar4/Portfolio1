@@ -15,5 +15,6 @@ const prerender = () => ({
 export default defineConfig({
   base: './',
   plugins: [prerender()],
+  optimizeDeps: { entries: ['index.html'] }, // film/ has a page of its own, which is not part of the website
   build: { target: 'es2020', assetsInlineLimit: 0, cssMinify: true },
 });
