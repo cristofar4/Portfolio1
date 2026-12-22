@@ -97,11 +97,12 @@
   .pz__list button::before{width:.9cqw;height:3.2cqw}
   .pz__big{--fit:89cqw;left:5cqw;top:39.5cqw}
   .pz__l1{font-size:min(10.6cqw,70cqw/var(--w1));padding-left:3cqw}.pz__l2{font-size:min(23cqw,var(--fit)/var(--w2))}.pz__l3{font-size:min(18.5cqw,74cqw/var(--w3));text-align:right;margin-top:-.26em}
-  .pz__me{width:76cqw;right:2cqw;bottom:-19cqw}
+  .pz__me{width:79cqw;right:-2cqw;bottom:-21.6cqw}   /* the photo's own edge stays outside the poster */
   .pz__notes text{font-size:36px}
   .pz__grip{padding-top:78cqw}
   .tube--big{left:-2cqw;top:-6cqw;font-size:15cqw}
   .case__by{gap:12px}.case__by p{font-size:14px}.case__by p span{display:block;max-width:9em}
+  @media(min-width:600px){.case__by p{font-size:16px}.case__by p span{max-width:none}}
   .dm{font-size:20px}
   @media(max-width:380px){.dm{font-size:17px}.case__by p{font-size:13px}.case__by img{width:48px}}
   .study{grid-template-columns:1fr;gap:26px}

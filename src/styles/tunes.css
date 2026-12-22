@@ -28,7 +28,7 @@
 .mp__ctl button:hover{transform:scale(1.15)}
 .mp__ctl [data-mp=play]{border-radius:50%;background:#fff;color:#2c1e17;font-size:.95em;width:1.75em;height:1.75em}
 .mp--light .mp__ctl [data-mp=play]{background:#241813;color:#fff}
-.mp.is-on{width:min(44em,92vw);z-index:40!important}
+.mp.is-on{width:min(44em,92vw)}
 .mp.is-on .mp__in{grid-template-columns:1fr;grid-template-areas:"art" "txt" "bar" "time" "ctl";padding:1.2em 1.2em 1.1em;border-radius:2em}
 .mp.is-on .mp__art{aspect-ratio:16/10;border-radius:1.2em}
 .mp.is-on .mp__txt{display:grid;grid-template-columns:1fr auto;align-items:center;padding:1em .2em 0;font-size:1.25em}

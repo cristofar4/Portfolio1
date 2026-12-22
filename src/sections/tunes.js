@@ -30,7 +30,7 @@ export default function tunes() {
       const cx = fx + (W / 2 - fx) * k, cy = fy + (H * .515 - fy) * k, sc = z + (1 - z) * k, tilt = (1 - k) * amp;
       s.c.style.transform = `translate3d(${(cx - w / 2).toFixed(1)}px,${(cy - h / 2).toFixed(1)}px,0) scale(${(sc * (s.pop ?? 1)).toFixed(4)}) rotate(${(Math.sin(t * .33 + s.ph) * 1.3 * tilt).toFixed(2)}deg)`;
       const focus = open ? (k > .5 ? 0 : 9) : Math.max(0, Math.abs(d - .68) - .16) * 11, b = Math.round(focus * 2) / 2; if (b !== s.f) { s.f = b; s.inn.style.setProperty('--bl', b); }
-      if (s.zi !== (s.zi = k > 0 ? 60 : Math.round(d * 20))) s.c.style.zIndex = s.zi;
+      const zi = open && s.i === at ? 40 : k > .02 ? 30 : Math.round(d * 20); if (zi !== s.zi) s.c.style.zIndex = s.zi = zi; // the open player on top, one that is closing just behind it
     }
   };
   const tabs = (s, on) => ['prev', 'next'].forEach(k => { $(`[data-mp=${k}]`, s.c).tabIndex = on ? 0 : -1; }); // skip buttons join the tab order once a player is open

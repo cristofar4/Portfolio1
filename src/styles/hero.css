@@ -25,7 +25,7 @@
 @media(max-width:760px),(max-aspect-ratio:1/1.15){
   .hero{--wf:calc(90vw*.92/var(--sum,3.1));--wt:max(12.4svh,92px)}
   .hero .word{left:5vw;right:5vw}
-  .hero__me{--w:min(136vw,74svh);top:calc(var(--wt) + var(--wf)*.36 - var(--w)*.026)}
+  .hero__me{--w:min(136vw,74svh);top:calc(var(--wt) + var(--wf)*.53 - var(--w)*.026)}   /* low enough to read the middle letter */
   .hero h1{font-size:min(8.7vw,5.2svh);line-height:1.08}
   .hero__sub{font-size:min(3.9vw,16px);margin-top:.9em;max-width:23em}
   .hero__cta{margin-top:18px}.hero__cta .pill,.hero__cta .round{font-size:16px}

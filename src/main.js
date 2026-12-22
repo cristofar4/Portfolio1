@@ -35,7 +35,7 @@ $('.nav__menu').addEventListener('click', () => { $$('nav a', menu).forEach((a, 
 $('.menu__x').addEventListener('click', shut); menu.addEventListener('cancel', () => hold(false));
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return; const to = document.getElementById(a.hash.slice(1)); if (!to) return;
-  e.preventDefault(); shut(); goTo(to.id === 'top' ? 0 : to.getBoundingClientRect().top + scrollY + 1); history.replaceState(null, '', to.id === 'top' ? location.pathname : a.hash);
+  e.preventDefault(); shut(); goTo(to.id === 'top' ? 0 : to.getBoundingClientRect().top + scrollY + 1); try { history.replaceState(null, '', to.id === 'top' ? location.pathname : a.hash); } catch { /* some embedded viewers refuse */ }
 });
 const toned = $$('[data-tone]:not(.nav)'), navLinks = $$('.nav__links a'); let lastY = 0;
 const onScroll = () => {
