@@ -7,8 +7,8 @@ export default {
   description: 'Chris designs and builds animated websites. Fifteen are live, and you can scroll through every one of them here.',
 
   // Contact. A button appears for each one you fill in.
-  whatsapp: '2348102797105',      // digits only with country code
-  email: 'christechonlinehub@gmail.com',
+  whatsapp: '2349036961268',      // digits only with country code
+  email: 'christopherpraise864@gmail.com',
   instagram: '',                  // full link
   x: '',                          // full link
   linkedin: '',                   // full link
