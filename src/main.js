@@ -11,6 +11,7 @@ import tunes from './sections/tunes.js';
 import who from './sections/who.js';
 import end from './sections/end.js';
 import reel from './sections/reel.js';
+import film from './sections/film.js';
 
 window.__up = true;
 gsap.registerPlugin(ScrollTrigger);
@@ -58,7 +59,7 @@ document.addEventListener('focusin', ({ target: t }) => {
 });
 
 app.reel = reel(app);
-hero(app); laptop(app); wall(app); cases(app); tunes(app); who(app); end(app);
+hero(app); laptop(app); wall(app); cases(app); tunes(app); who(app); end(app); film(app);
 run(); onScroll();
 document.fonts?.ready.then(() => ScrollTrigger.refresh());
 addEventListener('load', () => { ScrollTrigger.refresh(); if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) goTo(t.getBoundingClientRect().top + scrollY + 1, { immediate: true }); } });

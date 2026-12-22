@@ -1,6 +1,6 @@
 # Chris: portfolio
 
-One page, seven scenes, fifteen real websites. Built with Vite, GSAP, Lenis and WebGL.
+One page, eight scenes, fifteen real websites and a film. Built with Vite, GSAP, Lenis and WebGL.
 
 ```bash
 npm install
@@ -45,6 +45,21 @@ npm run dev
 node tools/stills.mjs      # needs Playwright
 ```
 
+## The film
+
+It opens from the play button on the first screen and from its own section above the footer. Phones held upright get the tall cut, everything else the wide one.
+
+| In `public/film/` | What it is |
+| --- | --- |
+| `chris-wide-av1.mp4`, `chris-tall-av1.mp4` | the light files, for devices that play AV1 smoothly |
+| `chris-wide.mp4`, `chris-tall.mp4` | the same film for every other device |
+| `loop-wide.mp4`, `loop-tall.mp4` | the silent moving poster in the film section |
+| `poster-wide.webp`, `poster-tall.webp` | the still that shows before it |
+| `captions.vtt` | the subtitles |
+
+How the film is made, and how to change a word in it, is in [`film/README.md`](film/README.md).
+Music: "Escape Velocity" by Scott Buckley, CC BY 4.0. The credit under the film has to stay.
+
 ## Where things are
 
 ```
@@ -54,6 +69,7 @@ src/render.js         the page's HTML, written at build time
 src/sections/         one script per scene
 src/styles/           one stylesheet per scene
 src/lib/studio.js     the photo lighting
+film/                 everything the film is made from (not part of the website)
 ```
 
 It works without JavaScript, respects "reduce motion", and pauses anything that is off screen.

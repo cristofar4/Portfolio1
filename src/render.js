@@ -11,6 +11,7 @@ const host = u => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const M = (id, f) => `./media/${id}/${f}`;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const N = projects.length;
+const FILM = 104; // the film's length in seconds: every place that shows or needs it reads it from here
 
 // widths of Inter Bold capitals in em, so the giant word fits edge to edge before any script runs
 const EM = { A: .713, B: .645, C: .726, D: .701, E: .608, F: .582, G: .736, H: .718, I: .259, J: .562, K: .686, L: .557, M: .894, N: .725, O: .748, P: .631, Q: .748, R: .65, S: .652, T: .635, U: .704, V: .706, W: .997, X: .697, Y: .69, Z: .634, 0: .65, 1: .39, 2: .599, 3: .62, 4: .657, 5: .6, 6: .617, 7: .55, 8: .614, 9: .617 };
@@ -62,7 +63,7 @@ const hero = () => `
         <p class="hero__sub">${site.intro}</p>
         <div class="hero__cta">
           <a class="pill pill--white" href="#contact">Start Your Project ${icon('arrow-right', 'bold')}</a>
-          <button class="round" type="button" data-reel="0" aria-label="Play the showreel">${icon('play', 'fill')}</button>
+          <a class="round" href="./film/chris-wide.mp4" data-film aria-label="Watch the film, ${Math.floor(FILM / 60)} minute ${FILM % 60} seconds">${icon('play', 'fill')}</a>
         </div>
       </div>
     </div>
@@ -265,6 +266,37 @@ const contact = () => `
   </div>
 </section>`;
 
+/* the film: one cut for wide screens, one for phones held upright. Without JavaScript the link opens the video itself. */
+const film = () => `
+<section class="cine sheet" id="film" data-tone="dark">
+  <a class="cine__screen" href="./film/chris-wide.mp4" data-film>
+    <div class="cine__pic"><picture><source media="(max-aspect-ratio:1/1)" srcset="./film/poster-tall.webp" width="720" height="1280"><img src="./film/poster-wide.webp" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture>
+    <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video></div>
+    <div class="cine__copy">
+      <h2><span>Watch The Film</span></h2>
+      <p>Fifteen websites in under two minutes. Best with the sound on.</p>
+      <span class="pill pill--white">${icon('play', 'fill')}Play with sound <em>${mmss(FILM)}</em></span>
+    </div>
+  </a>
+  <p class="cine__by">Music: <a href="https://www.scottbuckley.com.au/library/escape-velocity/" target="_blank" rel="noopener">Escape Velocity</a> by Scott Buckley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+</section>`;
+
+const player = () => `
+<dialog class="film" aria-label="The film">
+  <video playsinline preload="none"><track kind="captions" srclang="en" label="English" src="./film/captions.vtt"></video>
+  <p class="film__cap" aria-hidden="true"></p>
+  <button type="button" class="round film__x" data-fm="x" aria-label="Close the film">${icon('x', 'bold')}</button>
+  <div class="film__end"><p>Bring your idea.</p><div><a class="pill pill--white" href="#contact" data-fm="go">Start your project ${icon('arrow-right', 'bold')}</a><button type="button" class="pill film__again" data-fm="again">${icon('arrow-counter-clockwise', 'bold')}Watch again</button></div></div>
+  <div class="film__ctl">
+    <button type="button" class="round" data-fm="play" aria-label="Pause">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</button>
+    <input type="range" min="0" max="${FILM * 10}" value="0" step="1" data-fm="seek" aria-label="Position in the film">
+    <p class="film__t"><span data-fm="now">0:00</span><span>${mmss(FILM)}</span></p>
+    <button type="button" class="round" data-fm="cc" aria-label="Subtitles" aria-pressed="false">${icon('closed-captioning', 'fill')}</button>
+    <button type="button" class="round" data-fm="sound" aria-label="Sound" aria-pressed="true">${icon('speaker-high', 'fill', 'is-on')}${icon('speaker-slash', 'fill', 'is-off')}</button>
+    <button type="button" class="round" data-fm="full" aria-label="Full screen">${icon('corners-out', 'bold')}</button>
+  </div>
+</dialog>`;
+
 const footer = () => `
 <footer class="foot sheet" data-tone="dark" style="--sum:${sum}">
   <canvas class="foot__bg" aria-hidden="true"></canvas>
@@ -286,6 +318,6 @@ const reel = () => `
 const home = (site.url || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '.')).replace(/\/$/, '') + '/';
 
 export const page = html => {
-  const body = [nav(), '<main>', hero(), laptop(), wall(), cases(), tunes(), who(), contact(), '</main>', footer(), reel()].join('\n');
+  const body = [nav(), '<main>', hero(), laptop(), wall(), cases(), tunes(), who(), contact(), film(), '</main>', footer(), reel(), player()].join('\n');
   return html.replaceAll('<!--title-->', site.title).replaceAll('<!--description-->', site.description).replaceAll('<!--home-->', home).replace('<!--body-->', sprite() + body);
 };
