@@ -1,7 +1,7 @@
 .hero{height:240svh;color:#fff;background:#08020a}
-.hero__pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.hero__pin{position:sticky;top:0;height:100svh;overflow:clip}
 .hero__around{position:absolute;inset:-7%;width:114%;height:114%;filter:blur(26px) brightness(1.7)}
-.hero__frame{position:absolute;inset:0;overflow:hidden;background:#0a0207;will-change:transform}
+.hero__frame{position:absolute;inset:0;overflow:clip;background:#0a0207;will-change:transform}
 .hero__bg{position:absolute;inset:0;width:100%;height:100%}
 .no-gl .hero__bg,html:not(.js) .hero__bg{background:radial-gradient(60% 60% at 50% 62%,#5c0b10,#25030a 60%,transparent),#0a0207}
 

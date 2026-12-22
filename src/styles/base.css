@@ -27,6 +27,7 @@ em,i{font-style:normal}
 .skip{position:fixed;left:16px;top:-60px;z-index:100;background:#fff;color:#000;padding:12px 18px;border-radius:99px;transition:top .2s}
 .skip:focus{top:16px}
 
+/* scenes use overflow:clip, never hidden: a hidden box can still be scrolled by the browser when a button inside it takes focus */
 section,footer{position:relative}
 .sheet{border-radius:var(--round) var(--round) 0 0;margin-top:calc(var(--round)*-1);overflow:clip}
 /* nothing flashes before the lights come on; if the script never arrives, the page simply shows */

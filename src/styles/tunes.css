@@ -1,5 +1,5 @@
 .tunes{height:200svh;background:#cdc1b9;color:#2c1e17}
-.tunes__pin{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;background:radial-gradient(40% 62% at 71% 42%,#f1e8e1,transparent),linear-gradient(104deg,#9f8b7e,#b9a89c 34%,#d6cac2 62%,#c6b7ad)}
+.tunes__pin{position:sticky;top:0;height:100svh;min-height:600px;overflow:clip;background:radial-gradient(40% 62% at 71% 42%,#f1e8e1,transparent),linear-gradient(104deg,#9f8b7e,#b9a89c 34%,#d6cac2 62%,#c6b7ad)}
 .tunes__word{position:absolute;left:var(--pad);top:14svh;font-weight:740;font-size:calc(15.4*var(--u));line-height:.84;letter-spacing:-.065em;color:#fff}
 .tunes__word span{display:block}
 .tunes__me{--w:calc(53*var(--u));width:var(--w);right:0;bottom:calc(var(--w)*-.066);z-index:5}

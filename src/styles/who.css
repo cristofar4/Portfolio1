@@ -1,5 +1,5 @@
 .who{height:190svh;background:#0b0706;color:#fff}
-.who__pin{--w:calc(54*var(--u));--top:calc(4.6svh);position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;background:radial-gradient(44% 58% at 24% 50%,rgb(150 52 14/.78),transparent),radial-gradient(34% 56% at 84% 44%,rgb(8 104 112/.42),transparent),#0c0706}
+.who__pin{--w:calc(54*var(--u));--top:calc(4.6svh);position:sticky;top:0;height:100svh;min-height:600px;overflow:clip;background:radial-gradient(44% 58% at 24% 50%,rgb(150 52 14/.78),transparent),radial-gradient(34% 56% at 84% 44%,rgb(8 104 112/.42),transparent),#0c0706}
 .who .me{width:var(--w);left:50%;margin-left:calc(var(--w)*-.5);top:var(--top)}
 .who__hands{z-index:4;-webkit-mask:url(/me/hands.webp) 0 0/100% 100% no-repeat;mask:url(/me/hands.webp) 0 0/100% 100% no-repeat}
 .who__hands canvas{opacity:1}
