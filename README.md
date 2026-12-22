@@ -14,6 +14,8 @@ To put it online, import this repository at vercel.com. Vercel detects Vite, so 
 
 Everything personal is in **`site.config.js`**: the giant word, your name, headline, intro and contact links.
 A contact button appears for each one you fill in (WhatsApp, email, Instagram, X, LinkedIn, GitHub).
+The contact box needs no server: it writes the visitor's answers into a WhatsApp message or an email, ready to send.
+`needs` is the list of choices in it.
 
 ## Add or edit a website
 

@@ -6,7 +6,7 @@
 .tunes__dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .tunes__field{position:absolute;inset:0}
 .mp{position:absolute;left:0;top:0;width:21.5em;will-change:transform;font-size:max(var(--u),7.5px);cursor:pointer}
-.mp__in{position:relative;display:grid;grid-template-columns:5.6em 1fr;grid-template-areas:"art txt" "bar bar" "time time" "ctl ctl";column-gap:1em;padding:1.05em 1.1em .85em;border-radius:1.55em;transition:filter .7s ease;filter:blur(calc(var(--bl,0)*1px))}
+.mp__in{position:relative;display:grid;grid-template-columns:5.6em 1fr;grid-template-areas:"art txt" "bar bar" "time time" "ctl ctl" "link link";column-gap:1em;padding:1.05em 1.1em .85em;border-radius:1.55em;transition:filter .7s ease;filter:blur(calc(var(--bl,0)*1px))}
 .mp--dark .mp__in{color:#fff;background:radial-gradient(70% 90% at 0 100%,rgb(214 134 66/.55),transparent 70%),linear-gradient(150deg,rgb(98 74 62/.94),rgb(52 37 30/.95));box-shadow:inset 0 0 0 1px rgb(255 226 200/.32),0 1.5em 3em -.8em rgb(50 28 16/.5)}
 .mp--light .mp__in{color:#241813;background:radial-gradient(60% 80% at 100% 0,rgb(255 238 214/.95),transparent 70%),linear-gradient(150deg,rgb(250 246 243/.93),rgb(226 215 208/.93));box-shadow:inset 0 0 0 1px rgb(255 255 255/.85),0 1.5em 3em -.8em rgb(50 28 16/.36)}
 .mp__in::before{content:'';position:absolute;left:8%;right:44%;height:2px;bottom:-1px;border-radius:9px;background:linear-gradient(90deg,transparent,#ffd9a0,transparent);filter:blur(1px) drop-shadow(0 0 .5em #ffb45e);opacity:.9}
@@ -24,12 +24,20 @@
 .mp__bar i{position:absolute;inset:0;border-radius:2px;background:currentColor;transform:scaleX(var(--t,.38));transform-origin:0 50%}
 .mp__time{grid-area:time;display:flex;justify-content:space-between;font-size:.82em;opacity:.75;margin-top:.45em;font-variant-numeric:tabular-nums}
 .mp__ctl{grid-area:ctl;display:flex;justify-content:center;align-items:center;gap:1.5em;font-size:1.55em;margin-top:-.25em}
-.mp__ctl button{display:grid;place-items:center;width:1.5em;height:1.5em;transition:transform .35s var(--out)}
-.mp__ctl button:hover{transform:scale(1.15)}
+.mp__ctl :is(button,a){position:relative;display:grid;place-items:center;width:1.5em;height:1.5em;transition:transform .35s var(--out)}
+.mp__ctl :is(button,a)::after{content:'';position:absolute;inset:-.45em -.4em}   /* a bigger target than the drawing */
+.mp__ctl :is(button,a):hover{transform:scale(1.15)}
 .mp__ctl [data-mp=play]{border-radius:50%;background:#fff;color:#2c1e17;font-size:.95em;width:1.75em;height:1.75em}
 .mp--light .mp__ctl [data-mp=play]{background:#241813;color:#fff}
+.mp__link{grid-area:link;display:flex;align-items:center;justify-content:center;gap:.45em;margin-top:.7em;height:2.35em;border-radius:99px;font-size:1.2em;font-weight:600;letter-spacing:-.01em;background:rgb(255 255 255/.16);transition:background .3s}
+.mp__link span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}
+.mp--light .mp__link{background:rgb(60 36 22/.12)}
+.mp__link:hover{background:#fff;color:#241813}.mp--light .mp__link:hover{background:#241813;color:#fff}
+.mp__pause{display:none}
+.mp.is-on .mp__pause{position:absolute;right:.7em;bottom:.7em;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(0 0 0/.5);color:#fff;font-size:17px}
+.mp.is-on .mp__link{font-size:1.35em;height:2.9em;margin-top:.9em;background:#fff;color:#241813}.mp.is-on.mp--light .mp__link{background:#241813;color:#fff}
 .mp.is-on{width:min(44em,92vw)}
-.mp.is-on .mp__in{grid-template-columns:1fr;grid-template-areas:"art" "txt" "bar" "time" "ctl";padding:1.2em 1.2em 1.1em;border-radius:2em}
+.mp.is-on .mp__in{grid-template-columns:1fr;grid-template-areas:"art" "txt" "bar" "time" "ctl" "link";padding:1.2em 1.2em 1.1em;border-radius:2em}
 .mp.is-on .mp__art{aspect-ratio:16/10;border-radius:1.2em}
 .mp.is-on .mp__txt{display:grid;grid-template-columns:1fr auto;align-items:center;padding:1em .2em 0;font-size:1.25em}
 .mp.is-on .mp__by{grid-area:1/2;margin:0;font-size:.86em}

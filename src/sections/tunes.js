@@ -5,7 +5,7 @@ import { portrait, everyFrame, follow } from '../lib/studio.js';
 
 // where each player floats: x, y (fraction of the screen, centre of the card), size, depth (0 = far, 1 = near)
 const WIDE = [[.155, .715, 1, .62], [.425, .205, .74, .30], [.865, .70, .95, .72], [.435, .775, 1.12, .86], [.60, .10, .62, .16], [.275, .915, .72, .34], [.945, .24, .66, .20], [.015, .925, .6, .12], [.665, .90, .70, .40], [.20, .07, .5, .06], [.81, .055, .46, .05]];
-const TALL = [[.26, .455, 1, .62], [.88, .175, .70, .22], [.73, .80, 1.0, .80], [.275, .885, 1.08, .90], [.15, .345, .60, .14], [.77, .945, .72, .36], [.97, .40, .60, .10], [.02, .64, .62, .18], [.70, .335, .46, .06], [.60, .085, .50, .08], [.13, .06, .5, .1]];
+const TALL = [[.26, .455, 1, .62], [.88, .175, .70, .22], [.762, .775, .98, .80], [.262, .905, 1.0, .90], [.15, .345, .60, .14], [.77, .945, .72, .36], [.97, .40, .60, .10], [.02, .64, .62, .18], [.70, .335, .46, .06], [.60, .085, .50, .08], [.13, .06, .5, .1]];
 
 export default function tunes() {
   const sec = $('.tunes'), pin = $('.tunes__pin'), cards = $$('.mp'), dust = $('.tunes__dust'), field = $('.tunes__field');
@@ -15,7 +15,7 @@ export default function tunes() {
   const scale = s => { const z = spots[s.i][2], n = z + (Math.max(z, .82) - z) * s.near.v; return n + (1 - n) * s.k; }; // near: has keyboard focus, k: open
 
   const vid = document.createElement('video'); Object.assign(vid, { muted: true, playsInline: true, preload: 'none' }); vid.setAttribute('playsinline', ''); vid.setAttribute('aria-hidden', 'true');
-  const label = () => S.forEach(s => { const on = s.i === at && wants; s.c.classList.toggle('playing', on); const b = $('[data-mp=play]', s.c); b.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${tracks[s.i].title}`); });
+  const label = () => S.forEach(s => { const on = s.i === at && wants; s.c.classList.toggle('playing', on); s.art.setAttribute('aria-label', `${!open || s.i !== at ? 'Watch' : on ? 'Pause' : 'Play'} ${tracks[s.i].title}`); });
   const sync = () => { label(); if (wants && seen && !held && vid.src) vid.play().then(() => vid.classList.add('on')).catch(() => {}); else vid.pause(); };
   const load = i => { S[at].c.style.removeProperty('--t'); S[at].c.classList.remove('is-now'); at = i; S[i].c.classList.add('is-now'); vid.classList.remove('on'); S[i].art.append(vid); vid.src = `./media/tracks/${tracks[i].id}.mp4`; vid.preload = 'auto'; sync(); };
 
@@ -42,15 +42,15 @@ export default function tunes() {
     gsap.killTweensOf(s); s.pop = w0 / (s.c.offsetWidth * scale(s)); gsap.to(s, { k: 1, pop: 1, duration: calm ? 0 : .95, ease: 'expo.out' });
   };
   const blur = s => { tabs(s, false); const w0 = s.c.getBoundingClientRect().width; s.c.classList.remove('is-on'); gsap.killTweensOf(s); s.pop = w0 / (s.c.offsetWidth * scale(s)); gsap.to(s, { k: 0, pop: 1, duration: calm ? 0 : .9, ease: 'expo.out' }); };
-  const shut = () => { if (!open) return; open = false; pin.classList.remove('is-open'); blur(S[at]); };
+  const shut = () => { if (!open) return; open = false; pin.classList.remove('is-open'); blur(S[at]); label(); };
   const step = d => { const i = (at + d + S.length) % S.length; open ? focus(i) : load(i); };
 
   addEventListener('hold', e => { held = e.detail; sync(); }); // a dialog is open on top
   vid.addEventListener('ended', () => step(1));
   S.forEach(s => s.c.addEventListener('click', e => {
-    e.stopPropagation(); if (open && s.i !== at) return shut(); // the blurred cards count as outside
-    const b = e.target.closest('[data-mp]')?.dataset.mp;
-    if (b === 'play') { if (s.i !== at) { wants = true; load(s.i); } else { wants = !wants; sync(); } } else if (b && b !== 'big') { wants = true; if (s.i !== at) load(s.i); step(b === 'next' ? 1 : -1); } else if (s.i === at && open) { wants = !wants; sync(); } else focus(s.i);
+    e.stopPropagation(); if (open && s.i !== at) { e.preventDefault(); return shut(); } // the blurred cards count as outside
+    const b = e.target.closest('[data-mp]')?.dataset.mp; if (b === 'play' || b === 'link') return; // real links: they open the website
+    if (b && b !== 'big') { wants = true; if (s.i !== at) load(s.i); step(b === 'next' ? 1 : -1); } else if (s.i === at && open) { wants = !wants; sync(); } else focus(s.i);
   }));
   S.forEach(s => { const near = v => gsap.to(s.near, { v, duration: calm ? 0 : .7, ease: 'expo.out', overwrite: true }); s.c.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) near(1); }); s.c.addEventListener('focusout', e => { if (!s.c.contains(e.relatedTarget)) near(0); }); });
   pin.addEventListener('click', shut); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });

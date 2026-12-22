@@ -21,13 +21,18 @@ boot();
 /* smooth scroll with a mouse, native scroll on touch */
 export let lenis = null;
 if (!calm && !touch) {
-  lenis = new Lenis({ lerp: .11, wheelMultiplier: 1 });
+  lenis = new Lenis({ lerp: .11, wheelMultiplier: 1, virtualScroll: d => { app.wheel?.(d); return true; } });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 }
 const goTo = (y, o = {}) => { y = typeof y === 'number' ? y : y.getBoundingClientRect().top + scrollY; if (lenis) lenis.scrollTo(y, { duration: 1.5, easing: t => 1 - Math.pow(1 - t, 4), force: true, ...o }); else scrollTo({ top: y, behavior: calm || o.immediate ? 'auto' : 'smooth' }); };
 const hold = on => { if (lenis) on ? lenis.stop() : lenis.start(); document.documentElement.style.overflow = on ? 'hidden' : ''; holdLights(on); dispatchEvent(new CustomEvent('hold', { detail: on })); };
-const app = { goTo, hold };
+// exact scroll position. Browsers round it to whole pixels, too coarse for reading a long website on the small laptop screen
+let nudge = 0, set = 0;
+const at = () => (lenis ? lenis.animatedScroll : scrollY + nudge), target = () => (lenis ? lenis.targetScroll : at());
+const put = y => { if (lenis) return lenis.scrollTo(y, { immediate: true, force: true }); scrollTo(0, y); set = scrollY; nudge = y - set; };
+addEventListener('scroll', () => { if (Math.abs(scrollY - set) > 1) nudge = 0; }, { passive: true });
+const app = { goTo, hold, at, target, put };
 
 /* navigation */
 const nav = $('.nav'), menu = $('.menu'), shut = () => { if (menu.open) { menu.close(); hold(false); } };
@@ -37,9 +42,9 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return; const to = document.getElementById(a.hash.slice(1)); if (!to) return;
   e.preventDefault(); shut(); goTo(to.id === 'top' ? 0 : to.getBoundingClientRect().top + scrollY + 1); try { history.replaceState(null, '', to.id === 'top' ? location.pathname : a.hash); } catch { /* some embedded viewers refuse */ }
 });
-const toned = $$('[data-tone]:not(.nav)'), navLinks = $$('.nav__links a'); let lastY = 0;
+const toned = $$('[data-tone]:not(.nav)'), navLinks = $$('.nav__links a');
 const onScroll = () => {
-  const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('is-away', y > lastY && y > innerHeight * .5); lastY = y; }
+  nav.classList.toggle('is-bar', scrollY > 24);
   let tone = 'dark', id = ''; for (const s of toned) { const r = s.getBoundingClientRect(); if (r.top <= 44) { tone = s.dataset.tone; id = s.id; } }
   if (nav.dataset.tone !== tone) nav.dataset.tone = tone;
   for (const a of navLinks) a.hash.slice(1) === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');

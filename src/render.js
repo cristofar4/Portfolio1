@@ -25,9 +25,10 @@ const me = (photo, mode, cls, alt) => `
 
 const links = [['Websites', 'websites'], ['Playlist', 'playlist'], ['Case Studies', 'case-studies'], ['Top Tracks', 'top-tracks'], ['About', 'about']];
 
+const phone = n => `+${n}`.replace(/^(\+234)(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
 const contacts = () => [
-  site.whatsapp && { k: 'WhatsApp', v: `+${site.whatsapp}`, href: `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.opener)}`, i: brand('whatsapp') },
-  site.email && { k: 'Email', v: site.email, href: `mailto:${site.email}?subject=${encodeURIComponent('A new website')}&body=${encodeURIComponent(site.opener)}`, i: icon('envelope-simple', 'fill') },
+  site.whatsapp && { k: 'WhatsApp', v: phone(site.whatsapp), copy: `+${site.whatsapp}`, href: `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.opener)}`, i: brand('whatsapp') },
+  site.email && { k: 'Email', v: site.email, copy: site.email, href: `mailto:${site.email}?subject=${encodeURIComponent('A new website')}&body=${encodeURIComponent(site.opener)}`, i: icon('envelope-simple', 'fill') },
   site.instagram && { k: 'Instagram', v: host(site.instagram).split('/').pop(), href: site.instagram, i: brand('instagram') },
   site.x && { k: 'X', v: host(site.x).split('/').pop(), href: site.x, i: brand('x') },
   site.linkedin && { k: 'LinkedIn', v: site.name, href: site.linkedin, i: icon('linkedin-logo', 'fill') },
@@ -39,6 +40,7 @@ const nav = () => `
 <header class="nav" data-tone="dark">
   <nav class="nav__links" aria-label="Main">${links.map(([t, h]) => `<a href="#${h}">${t}</a>`).join('')}</nav>
   <button class="nav__menu" type="button" aria-haspopup="dialog">${icon('list', 'bold')}<span>Menu</span></button>
+  <a class="nav__name" href="#top" aria-label="${site.name}, back to the top">${site.wordmark}</a>
   <a class="nav__cta" href="#contact">Contact</a>
 </header>
 <dialog class="menu" aria-label="Menu">
@@ -71,7 +73,6 @@ const laptop = () => `
 <section class="lap sheet" id="websites" data-tone="light" style="--n:${N}">
   <div class="lap__pin">
     <div class="lap__wall" aria-hidden="true"></div>
-    <div class="lap__top"><span>${site.handle}</span><a data-lap="host" href="${projects[0].url}" target="_blank" rel="noopener">${host(projects[0].url)}</a><b>${site.wordmark}</b></div>
     <div class="lap__title">
       <h2><span>Build Your</span> <b>Website</b></h2>
       <div class="lap__cross"><i></i><i></i><p data-lap="line">${projects[0].line}</p></div>
@@ -97,7 +98,11 @@ const laptop = () => `
     </div>
     <div class="desk">
       <div class="desk__now"><p><b data-lap="name">${projects[0].name}</b><span data-lap="kind">${projects[0].kind}</span></p>
-        <a class="desk__go" data-lap="go" href="${projects[0].url}" target="_blank" rel="noopener">Visit site ${icon('arrow-up-right', 'bold')}</a>
+        <a class="desk__go" data-lap="go" href="${projects[0].url}" target="_blank" rel="noopener">Visit site ${icon('arrow-up-right', 'bold')}</a></div>
+      <div class="desk__move">
+        <button class="desk__step" type="button" data-lap="prev" aria-label="Previous website">${icon('caret-left', 'bold')}</button>
+        <button class="desk__step" type="button" data-lap="next" aria-label="Next website">${icon('caret-right', 'bold')}</button>
+        <p class="desk__hint"><span>Drag to read it, flick to move on.</span><span>Scroll slowly over the screen to read it, or fast to move on.</span></p>
         <a class="desk__skip" href="#playlist">Skip ${icon('caret-double-down', 'bold')}</a></div>
       <ol class="desk__list">${projects.map((p, i) => `<li><a href="${p.url}" data-i="${i}" aria-label="${esc(p.name)}"${i ? '' : ' aria-current="true"'}><i><s></s></i><span>${p.name}</span></a></li>`).join('')}</ol>
     </div>
@@ -195,14 +200,15 @@ const tunes = () => `
         return `
       <article class="mp mp--${t.tone}" data-t="${t.id}">
         <div class="mp__in">
-          <button type="button" class="mp__art" data-mp="big" aria-label="Open ${esc(t.title)}"><img src="./media/tracks/${t.id}.webp" width="400" height="250" alt="" loading="lazy" decoding="async"></button>
+          <button type="button" class="mp__art" data-mp="big" aria-label="Watch ${esc(t.title)}"><img src="./media/tracks/${t.id}.webp" width="400" height="250" alt="" loading="lazy" decoding="async"><span class="mp__pause" aria-hidden="true">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</span></button>
           <div class="mp__txt"><p class="mp__by">${brand(t.icon)}<span>${tech[t.icon]}</span></p><h3>${t.title}</h3><p class="mp__site">${p.name}</p></div>
           <div class="mp__bar"><i></i></div><p class="mp__time"><span>0:00</span><span>-${mmss(d)}</span></p>
           <div class="mp__ctl">
             <button type="button" tabindex="-1" data-mp="prev" aria-label="Previous track">${icon('rewind', 'fill')}</button>
-            <button type="button" data-mp="play" aria-label="Play ${esc(t.title)}">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</button>
+            <a class="mp__play" data-mp="play" href="${p.url}" target="_blank" rel="noopener" aria-label="Play ${esc(t.title)} on the ${esc(p.name)} website">${icon('play', 'fill')}</a>
             <button type="button" tabindex="-1" data-mp="next" aria-label="Next track">${icon('fast-forward', 'fill')}</button>
           </div>
+          <a class="mp__link" data-mp="link" href="${p.url}" target="_blank" rel="noopener"><span>Visit ${esc(p.name)}</span>${icon('arrow-up-right', 'bold')}</a>
         </div>
       </article>`;
       }).join('')}
@@ -239,7 +245,24 @@ const contact = () => `
 <section class="dms sheet" id="contact" data-tone="light">
   <h2 class="dms__h"><span>DM FOR</span> <span>YOURS</span><i class="ink" aria-hidden="true"><svg viewBox="0 0 900 60" preserveAspectRatio="none"><path d="M3 27C200 8 560 2 898 15C560 12 200 20 5 35Z"/></svg><svg viewBox="0 0 900 60" preserveAspectRatio="none"><path d="M188 50C380 31 640 24 824 32C640 31 380 41 190 57Z"/></svg></i></h2>
   <p class="dms__p">Tell me what the business is and what the website has to do. A sentence is enough to start.</p>
-  <ul class="dms__ways">${contacts().map(c => `<li><a href="${esc(c.href)}" target="_blank" rel="noopener">${c.i}<span><b>${c.k}</b><em>${esc(c.v)}</em></span>${icon('arrow-up-right', 'bold')}</a></li>`).join('')}</ul>
+  <div class="box">
+    <div class="box__ways">
+      <h3>Message me directly</h3>
+      <ul>${contacts().map(c => `<li class="way way--${c.k.toLowerCase()}"><a href="${esc(c.href)}" target="_blank" rel="noopener">${c.i}<span><b>${c.k}</b><em>${esc(c.v).replace('@', '<wbr>@')}</em></span>${icon('arrow-up-right', 'bold')}</a>${c.copy ? `<button type="button" data-copy="${esc(c.copy)}" aria-label="Copy ${c.k === 'Email' ? 'the email address' : 'the number'}">${icon('copy', 'bold')}${icon('check', 'bold')}</button>` : ''}</li>`).join('')}</ul>
+      ${me('sky', 'poster', 'box__me', '')}
+    </div>
+    ${site.whatsapp || site.email ? `<form class="box__form" action="${site.whatsapp ? `https://wa.me/${site.whatsapp}` : `mailto:${site.email}`}" method="get" target="_blank"${site.whatsapp ? ` data-wa="${site.whatsapp}"` : ''}${site.email ? ` data-mail="${esc(site.email)}"` : ''} data-to="${esc(site.name)}">
+      <h3>Or write it here</h3>
+      <p class="field field--js"><label for="f-name">Your name</label><input id="f-name" type="text" autocomplete="name" maxlength="60"></p>
+      <fieldset class="field field--js"><legend>What do you need?</legend><div class="chips">${site.needs.map((n, i) => `<label><input type="radio" name="f-need" value="${esc(n)}"${i ? '' : ' checked'}><span>${n}</span></label>`).join('')}</div></fieldset>
+      <p class="field"><label for="f-text">About the project</label><textarea id="f-text" name="${site.whatsapp ? 'text' : 'body'}" rows="4" maxlength="900"></textarea></p>
+      <div class="box__send">
+        ${site.whatsapp ? `<button class="pill pill--wa" type="submit" value="wa">${brand('whatsapp')}Send on WhatsApp</button>` : ''}
+        ${site.email ? `<button class="pill pill--line${site.whatsapp ? ' field--js' : ''}" type="submit" value="mail">${icon('envelope-simple', 'fill')}Send by email</button>` : ''}
+      </div>
+      <p class="box__note">This opens ${site.whatsapp && site.email ? 'WhatsApp or your email app' : site.whatsapp ? 'WhatsApp' : 'your email app'} with the message ready. You press send.</p>
+    </form>` : ''}
+  </div>
 </section>`;
 
 const footer = () => `
@@ -247,7 +270,7 @@ const footer = () => `
   <canvas class="foot__bg" aria-hidden="true"></canvas>
   <ul class="foot__all">${projects.map(p => `<li><a href="${p.url}" target="_blank" rel="noopener">${p.name}<span>${p.kind}</span></a></li>`).join('')}</ul>
   <p class="word foot__word" aria-hidden="true">${[...site.wordmark].map(c => `<span><b>${c}</b></span>`).join('')}</p>
-  <div class="foot__end"><p>Designed and built by ${site.name}</p><a href="#top">Back to top ${icon('arrow-up', 'bold')}</a></div>
+  <div class="foot__end"><p>Designed and built by ${site.name}</p>${contacts().filter(c => c.copy).map(c => `<a href="${esc(c.href)}" target="_blank" rel="noopener">${c.i}${esc(c.v)}</a>`).join('')}<a href="#top">Back to top ${icon('arrow-up', 'bold')}</a></div>
 </footer>`;
 
 const reel = () => `

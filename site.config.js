@@ -7,8 +7,8 @@ export default {
   description: 'Chris designs and builds animated websites. Fifteen are live, and you can scroll through every one of them here.',
 
   // Contact. A button appears for each one you fill in.
-  whatsapp: '',                   // digits only with country code, e.g. '2348012345678'
-  email: '',                      // e.g. 'hello@yourdomain.com'
+  whatsapp: '2348102797105',      // digits only with country code
+  email: 'christechonlinehub@gmail.com',
   instagram: '',                  // full link
   x: '',                          // full link
   linkedin: '',                   // full link
@@ -16,6 +16,9 @@ export default {
 
   // The message a visitor's WhatsApp or email opens with.
   opener: 'Hi Chris, I saw your portfolio and I would like a website for ',
+
+  // The choices in the contact box.
+  needs: ['Business website', 'Online shop', 'School website', 'Booking website', 'Something else'],
 
   headline: ['Bring Your Idea.', 'Leave With A Website.'],
   intro: 'I design and build animated websites for schools, hotels, showrooms and startups. Fifteen are live right now, and you can scroll through them below.',
