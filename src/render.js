@@ -99,7 +99,7 @@ const laptop = () => `
       <div class="desk__now"><p><b data-lap="name">${projects[0].name}</b><span data-lap="kind">${projects[0].kind}</span></p>
         <a class="desk__go" data-lap="go" href="${projects[0].url}" target="_blank" rel="noopener">Visit site ${icon('arrow-up-right', 'bold')}</a>
         <a class="desk__skip" href="#playlist">Skip ${icon('caret-double-down', 'bold')}</a></div>
-      <ol class="desk__list">${projects.map((p, i) => `<li><a href="${p.url}" data-i="${i}"${i ? '' : ' aria-current="true"'}><i><s></s></i><span>${p.name}</span></a></li>`).join('')}</ol>
+      <ol class="desk__list">${projects.map((p, i) => `<li><a href="${p.url}" data-i="${i}" aria-label="${esc(p.name)}"${i ? '' : ' aria-current="true"'}><i><s></s></i><span>${p.name}</span></a></li>`).join('')}</ol>
     </div>
   </div>
 </section>`;
@@ -116,7 +116,7 @@ const wall = () => {
       const p = by(id);
       return `<button class="disc" type="button" data-i="${i}" aria-label="Play ${esc(p.name)}, ${p.kind.toLowerCase()}">
       <span class="disc__art"><img src="${M(id, 'home.webp')}" width="1120" height="700" alt="" loading="lazy" decoding="async"></span>
-      <span class="disc__info"><b>${p.name}</b><span>${p.kind}</span></span></button>`;
+      <span class="disc__info"><b>${p.name}</b> <span>${p.kind}</span></span></button>`;
     }).join('')}
   </div>
   <div class="bar">
@@ -124,6 +124,7 @@ const wall = () => {
       <button type="button" data-wall="prev" aria-label="Previous website">${icon('rewind', 'fill')}</button>
       <button type="button" data-wall="play" aria-label="Play">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</button>
       <button type="button" data-wall="next" aria-label="Next website">${icon('fast-forward', 'fill')}</button>
+      <button type="button" data-wall="shuffle" aria-label="Shuffle" aria-pressed="false">${icon('shuffle', 'bold')}</button>
     </div>
     <div class="bar__now">
       <img data-wall="thumb" src="${M(f.id, 'home.webp')}" width="1120" height="700" alt="" loading="lazy">
@@ -131,7 +132,6 @@ const wall = () => {
       <div class="bar__seek" data-wall="seek" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     </div>
     <div class="bar__more">
-      <button type="button" data-wall="shuffle" aria-label="Shuffle" aria-pressed="false">${icon('shuffle', 'bold')}</button>
       <button type="button" data-wall="full" aria-label="Watch full screen">${icon('corners-out', 'bold')}</button>
       <a data-wall="open" href="${f.url}" target="_blank" rel="noopener" aria-label="Open this website">${icon('arrow-square-out', 'bold')}</a>
     </div>
@@ -195,13 +195,13 @@ const tunes = () => `
         return `
       <article class="mp mp--${t.tone}" data-t="${t.id}">
         <div class="mp__in">
-          <div class="mp__art"><img src="./media/tracks/${t.id}.webp" width="400" height="250" alt="" loading="lazy" decoding="async"></div>
+          <button type="button" class="mp__art" data-mp="big" aria-label="Open ${esc(t.title)}"><img src="./media/tracks/${t.id}.webp" width="400" height="250" alt="" loading="lazy" decoding="async"></button>
           <div class="mp__txt"><p class="mp__by">${brand(t.icon)}<span>${tech[t.icon]}</span></p><h3>${t.title}</h3><p class="mp__site">${p.name}</p></div>
           <div class="mp__bar"><i></i></div><p class="mp__time"><span>0:00</span><span>-${mmss(d)}</span></p>
           <div class="mp__ctl">
-            <button type="button" data-mp="prev" aria-label="Previous track">${icon('rewind', 'fill')}</button>
+            <button type="button" tabindex="-1" data-mp="prev" aria-label="Previous track">${icon('rewind', 'fill')}</button>
             <button type="button" data-mp="play" aria-label="Play ${esc(t.title)}">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</button>
-            <button type="button" data-mp="next" aria-label="Next track">${icon('fast-forward', 'fill')}</button>
+            <button type="button" tabindex="-1" data-mp="next" aria-label="Next track">${icon('fast-forward', 'fill')}</button>
           </div>
         </div>
       </article>`;
@@ -216,7 +216,7 @@ const who = () => `
     ${me('hedge', 'who', 'who__me', '')}
     <div class="glass">
       <div class="glass__in">
-        <div class="glass__top">${icon('caret-left', 'bold')}<h2>${site.handle}</h2><a href="${site.github}" target="_blank" rel="noopener" aria-label="GitHub profile">${brand('github')}</a><button type="button" data-share aria-label="Share this page">${icon('share-network', 'bold')}</button></div>
+        <div class="glass__top">${icon('caret-left', 'bold')}<h2>${site.handle}</h2><a href="${site.github}" target="_blank" rel="noopener" aria-label="GitHub profile">${brand('github')}</a><button type="button" data-share aria-label="Share this page">${icon('share-network', 'bold')}${icon('check', 'bold')}</button></div>
         <div class="glass__id">
           <span class="glass__pic"><img src="./me/avatar.webp" width="240" height="240" alt="${site.name}" loading="lazy"></span>
           <div><p class="glass__name">${site.name} | Design and Code</p>
@@ -252,9 +252,10 @@ const footer = () => `
 
 const reel = () => `
 <dialog class="reel" aria-label="Showreel">
+  <canvas class="reel__glow" width="16" height="10" aria-hidden="true"></canvas>
   <div class="reel__segs">${projects.map((p, i) => `<button type="button" data-i="${i}" aria-label="${esc(p.name)}"><i></i></button>`).join('')}</div>
   <div class="reel__top"><p><b data-reel-name></b><span data-reel-kind></span></p><a class="pill pill--white" data-reel-go href="#" target="_blank" rel="noopener">Visit site ${icon('arrow-up-right', 'bold')}</a><button type="button" class="round" data-reel-x aria-label="Close">${icon('x', 'bold')}</button></div>
-  <div class="reel__stage"><video muted playsinline preload="none"></video></div>
+  <div class="reel__stage"><video muted playsinline preload="none"></video><p data-reel-line></p></div>
   <div class="reel__ctl"><button type="button" class="round" data-reel-prev aria-label="Previous">${icon('rewind', 'fill')}</button><button type="button" class="round" data-reel-play aria-label="Pause">${icon('play', 'fill', 'is-play')}${icon('pause', 'fill', 'is-pause')}</button><button type="button" class="round" data-reel-next aria-label="Next">${icon('fast-forward', 'fill')}</button></div>
 </dialog>`;
 

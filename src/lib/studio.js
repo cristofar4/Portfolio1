@@ -72,7 +72,7 @@ export const boot = () => {
   } catch (e) { console.warn('Studio lights unavailable:', e.message); fallback(); }
   return ok;
 };
-const image = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = rej; i.src = src; });
+const image = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = rej; i.src = src; });
 const upload = (img, pre) => {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.texImage2D(gl.TEXTURE_2D, 0, pre ? gl.RGBA : gl.RGB, pre ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, img);
@@ -100,7 +100,7 @@ export const still = async (name, mode, w) => {
 export const portrait = (el, opts = {}) => {
   const name = opts.photo || el.dataset.photo, mode = opts.mode || el.dataset.mode, canvas = el.querySelector('canvas'), ctx = canvas.getContext('2d'), [pw, ph] = PHOTO[name];
   const o = { el, canvas, base: MODES[mode], m: copy(MODES[mode]), dim: opts.dim ?? 1, seen: false, dirty: true, move: opts.move, off: opts.off, copies: [], t: null };
-  o.size = () => { const w = el.offsetWidth; if (!w) return; const dpr = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, (opts.max || 1400) / (w * dpr)), W = Math.min(pw, Math.round(w * dpr * k)), H = Math.round(W * ph / pw); if (canvas.width !== W) { canvas.width = W; canvas.height = H; for (const c of o.copies) { c.width = W; c.height = H; } } o.dirty = true; };
+  o.size = () => { const w = el.offsetWidth; if (!w) return; const dpr = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, Math.min(opts.max || 1400, touch ? 900 : 1400) / (w * dpr)), W = Math.min(pw, Math.round(w * dpr * k)), H = Math.round(W * ph / pw); if (canvas.width !== W) { canvas.width = W; canvas.height = H; for (const c of o.copies) { c.width = W; c.height = H; } } o.dirty = true; };
   o.draw = () => {
     if (!ok || !o.t || !canvas.width) return; const w = canvas.width, h = canvas.height; shoot(o.t, o.m, o.dim, w, h, ph / pw);
     ctx.globalCompositeOperation = 'copy'; ctx.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
@@ -120,13 +120,15 @@ export const roomLight = (canvas, w = 480, h = 300) => {
 };
 export const everyFrame = f => { ticks.add(f); return () => ticks.delete(f); };
 
-let last = 0, held = false, skip = false;
+let last = 0, held = false, every = touch ? 2 : 1, beat = 0, late = 0; // every: draw the light on each 2nd frame on phones
 export const holdLights = on => { held = on; };
 export const run = () => {
   const loop = ms => {
-    requestAnimationFrame(loop); if (touch && (skip = !skip)) return; const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t;
+    requestAnimationFrame(loop); const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t;
     stepPointer(t, dt); for (const f of ticks) f(t, dt);
-    for (const o of list) { if (!o.seen || !o.t || held || o.off?.()) continue; if (o.move && !calm) { o.move(o, t, dt); o.dirty = true; } if (o.dirty) { o.dirty = false; o.draw(); } }
+    late = dt > .034 ? late + 1 : Math.max(0, late - .5); if (late > 45 && every < 4) { every++; late = 0; } // a weak chip slows the lights down, never the scrolling
+    if (held || beat++ % every) return;
+    for (const o of list) { if (!o.seen || !o.t || o.off?.()) continue; if (o.move && !calm) { o.move(o, t, dt); o.dirty = true; } if (o.dirty) { o.dirty = false; o.draw(); } }
   };
   requestAnimationFrame(loop);
 };

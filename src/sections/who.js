@@ -10,7 +10,8 @@ export default function who() {
 
   $('[data-share]').addEventListener('click', async e => {
     const b = e.currentTarget, d = { title: document.title, url: location.href.split('#')[0] };
-    try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); b.setAttribute('aria-label', 'Link copied'); b.classList.add('done'); setTimeout(() => { b.setAttribute('aria-label', 'Share this page'); b.classList.remove('done'); }, 1800); } } catch { /* closed without sharing */ }
+    if (navigator.share) try { return await navigator.share(d); } catch (err) { if (err.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(d.url); b.classList.add('done'); b.setAttribute('aria-label', 'Link copied'); setTimeout(() => { b.classList.remove('done'); b.setAttribute('aria-label', 'Share this page'); }, 1800); } catch { /* the browser said no */ }
   });
   if (calm) return;
 

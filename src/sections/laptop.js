@@ -9,7 +9,7 @@ const host = u => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 export default function laptop({ goTo }) {
   const sec = $('.lap'), feed = $('.feed'), view = $('.mac__view'), imgs = $$('img', feed), items = $$('.desk__list a'), N = projects.length;
   const el = Object.fromEntries($$('[data-lap]').map(e => [e.dataset.lap, e])), glow = projects.map(p => media[p.id].glow);
-  let tops = [], hs = [], V = 1, at = -1, y = -1, k = 0;
+  let tops = [], hs = [], V = 1, at = -1, y = -1, k = 0, lit = -1;
   const me = portrait($('.lap__me'), { max: 1100 }), key = me.m.lights[0], rim = me.m.lights[1], base = { p: [...key.p], r: [...rim.c], d: key.d };
 
   const measure = () => { const w = view.clientWidth; V = view.clientHeight; let t = 0; tops = []; hs = []; for (const p of projects) { const [a, b] = media[p.id].strip, h = w * b / a; tops.push(t); hs.push(h); t += h; } };
@@ -41,7 +41,8 @@ export default function laptop({ goTo }) {
     const g = glow[i], q = e * (g.length - 1), a = Math.floor(q), b = Math.min(g.length - 1, a + 1), n = glow[Math.min(N - 1, i + 1)][0];
     let mx = 0; const c = [0, 1, 2].map(j => { const v = lerp(lerp(g[a][j], g[b][j], q - a), n[j], slide); mx = Math.max(mx, v); return v; }), gain = open / (mx + .22), z = smooth(0, .7, k);
     for (let j = 0; j < 3; j++) { key.c[j] = c[j] * gain * lerp(2.3, 3.5, z); rim.c[j] = base.r[j] * lerp(1, .8, z); }
-    key.p[0] = lerp(base.p[0], -.42, z); key.p[1] = lerp(base.p[1], .52, z); key.p[2] = lerp(base.p[2], .40, z); key.d = lerp(base.d, .85, z); me.dirty = true;
+    key.p[0] = lerp(base.p[0], -.42, z); key.p[1] = lerp(base.p[1], .52, z); key.p[2] = lerp(base.p[2], .40, z); key.d = lerp(base.d, .85, z);
+    const now = key.c[0] + key.c[1] * 3.1 + key.c[2] * 7.3 + z * 11; if (Math.abs(now - lit) > .002) { lit = now; me.dirty = true; } // relight only when the light changed
   };
   everyFrame(update);
 

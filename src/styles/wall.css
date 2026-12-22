@@ -30,7 +30,7 @@
 .bar :is(button,a):hover{background:rgb(255 255 255/.18)}
 .bar :is(button,a):active{transform:scale(.9)}
 .bar [aria-pressed=true]{background:#fff;color:#111}
-.bar__more :is(button,a){font-size:max(18px,1.4*var(--u))}
+:is(.bar__more :is(button,a),.bar [data-wall=shuffle]){font-size:max(18px,1.4*var(--u))}
 .bar__now{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.8em;width:calc(20.5*var(--u));height:calc(4.3*var(--u));padding:.38em;padding-right:1em;border-radius:calc(.8*var(--u));background:rgb(0 0 0/.34);font-size:max(13px,1.05*var(--u));line-height:1.25;overflow:hidden}
 .bar__now img{height:calc(3.5*var(--u));width:calc(4.6*var(--u));object-fit:cover;border-radius:calc(.5*var(--u))}
 .bar__now b{display:block;font-weight:600;letter-spacing:-.02em}
@@ -51,9 +51,10 @@
   .bar__now{grid-area:now;width:auto;height:60px;border-radius:20px;font-size:15px;padding:7px 14px 7px 7px}
   .bar__now img{width:60px;height:46px;border-radius:14px}
   .bar__ctl{grid-area:ctl;gap:4px}.bar__more{grid-area:more;gap:4px}
-  .bar :is(button,a){width:48px;height:48px;font-size:23px}.bar__more :is(button,a){font-size:20px}
+  .bar :is(button,a){width:48px;height:48px;font-size:23px}:is(.bar__more :is(button,a),.bar [data-wall=shuffle]){font-size:20px}
   .wall__foot{display:none}
 }
+@media(max-width:374px){.bar :is(button,a){width:44px;height:44px}.bar__ctl,.bar__more{gap:0}}
 html:not(.js) .wall{height:auto;min-height:0;padding:120px 0 40px}
 html:not(.js) .flow{position:static;display:flex;gap:16px;overflow-x:auto;height:auto;padding:0 var(--pad) 20px;perspective:none}
 html:not(.js) .disc{position:static;flex:none;margin:0}

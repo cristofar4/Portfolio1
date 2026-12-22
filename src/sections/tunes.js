@@ -23,8 +23,9 @@ export default function tunes() {
 
   const layout = t => {
     const px = pointer.x - .5, py = pointer.y - .5;
+    for (const s of S) { s.w = s.c.offsetWidth; s.h = s.c.offsetHeight; } // read everything first, then write
     for (const s of S) {
-      const [x, y, z, d] = spots[s.i], w = s.c.offsetWidth, h = s.c.offsetHeight, k = s.k, amp = calm ? 0 : 1;
+      const [x, y, z, d] = spots[s.i], w = s.w, h = s.h, k = s.k, amp = calm ? 0 : 1;
       const fx = x * W - px * (d - .3) * W * .055 * amp + Math.sin(t * .42 + s.ph) * W * .004 * amp, fy = y * H - py * (d - .3) * H * .05 * amp + Math.sin(t * .55 + s.ph * 1.3) * H * .008 * amp - (prog - .5) * (d - .25) * H * .62 * amp;
       const cx = fx + (W / 2 - fx) * k, cy = fy + (H * .515 - fy) * k, sc = z + (1 - z) * k, tilt = (1 - k) * amp;
       s.c.style.transform = `translate3d(${(cx - w / 2).toFixed(1)}px,${(cy - h / 2).toFixed(1)}px,0) scale(${(sc * (s.pop ?? 1)).toFixed(4)}) rotate(${(Math.sin(t * .33 + s.ph) * 1.3 * tilt).toFixed(2)}deg)`;
@@ -32,12 +33,13 @@ export default function tunes() {
       if (s.zi !== (s.zi = k > 0 ? 60 : Math.round(d * 20))) s.c.style.zIndex = s.zi;
     }
   };
+  const tabs = (s, on) => ['prev', 'next'].forEach(k => { $(`[data-mp=${k}]`, s.c).tabIndex = on ? 0 : -1; }); // skip buttons join the tab order once a player is open
   const focus = i => {
-    const s = S[i], w0 = s.c.getBoundingClientRect().width; if (open && S[at] !== s) blur(S[at]);
+    const s = S[i], w0 = s.c.getBoundingClientRect().width; if (open && S[at] !== s) blur(S[at]); tabs(s, true);
     open = true; if (at !== i) load(i); wants = true; sync(); s.c.classList.add('is-on'); pin.classList.add('is-open'); const w1 = s.c.offsetWidth;
     gsap.killTweensOf(s); s.pop = w0 / w1; gsap.to(s, { k: 1, pop: 1, duration: calm ? 0 : .95, ease: 'expo.out' });
   };
-  const blur = s => { const w0 = s.c.getBoundingClientRect().width; s.c.classList.remove('is-on'); const w1 = s.c.offsetWidth * spots[s.i][2]; gsap.killTweensOf(s); s.pop = w0 / w1; gsap.to(s, { k: 0, pop: 1, duration: calm ? 0 : .9, ease: 'expo.out' }); };
+  const blur = s => { tabs(s, false); const w0 = s.c.getBoundingClientRect().width; s.c.classList.remove('is-on'); const w1 = s.c.offsetWidth * spots[s.i][2]; gsap.killTweensOf(s); s.pop = w0 / w1; gsap.to(s, { k: 0, pop: 1, duration: calm ? 0 : .9, ease: 'expo.out' }); };
   const shut = () => { if (!open) return; open = false; pin.classList.remove('is-open'); blur(S[at]); };
   const step = d => { const i = (at + d + S.length) % S.length; open ? focus(i) : load(i); };
 
@@ -46,7 +48,7 @@ export default function tunes() {
   S.forEach(s => s.c.addEventListener('click', e => {
     e.stopPropagation(); if (open && s.i !== at) return shut(); // the blurred cards count as outside
     const b = e.target.closest('[data-mp]')?.dataset.mp;
-    if (b === 'play') { if (s.i !== at) { wants = true; load(s.i); } else { wants = !wants; sync(); } } else if (b) { wants = true; if (s.i !== at) load(s.i); step(b === 'next' ? 1 : -1); } else if (s.i === at && open) { wants = !wants; sync(); } else focus(s.i);
+    if (b === 'play') { if (s.i !== at) { wants = true; load(s.i); } else { wants = !wants; sync(); } } else if (b && b !== 'big') { wants = true; if (s.i !== at) load(s.i); step(b === 'next' ? 1 : -1); } else if (s.i === at && open) { wants = !wants; sync(); } else focus(s.i);
   }));
   pin.addEventListener('click', shut); addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   addEventListener('scroll', () => { if (open && !seen) shut(); }, { passive: true });
