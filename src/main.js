@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { $, $$, calm, touch } from './lib/env.js';
+import { $, $$, calm, clamp, touch } from './lib/env.js';
 import { boot, run, holdLights } from './lib/studio.js';
 import hero from './sections/hero.js';
 import laptop from './sections/laptop.js';
@@ -27,10 +27,10 @@ if (!calm && !touch) {
 }
 const goTo = (y, o = {}) => { y = typeof y === 'number' ? y : y.getBoundingClientRect().top + scrollY; if (lenis) lenis.scrollTo(y, { duration: 1.5, easing: t => 1 - Math.pow(1 - t, 4), force: true, ...o }); else scrollTo({ top: y, behavior: calm || o.immediate ? 'auto' : 'smooth' }); };
 const hold = on => { if (lenis) on ? lenis.stop() : lenis.start(); document.documentElement.style.overflow = on ? 'hidden' : ''; holdLights(on); dispatchEvent(new CustomEvent('hold', { detail: on })); };
-// exact scroll position. Browsers round it to whole pixels, too coarse for reading a long website on the small laptop screen
+// exact scroll position. Browsers round it to whole pixels, too coarse for reading a long website on the small laptop screen, so the rest is remembered here
 let nudge = 0, set = 0;
-const at = () => (lenis ? lenis.animatedScroll : scrollY + nudge), target = () => (lenis ? lenis.targetScroll : at());
-const put = y => { if (lenis) return lenis.scrollTo(y, { immediate: true, force: true }); scrollTo(0, y); set = scrollY; nudge = y - set; };
+const at = () => (lenis ? lenis.animatedScroll : scrollY) + nudge, target = () => (lenis ? lenis.targetScroll : at());
+const put = y => { nudge = 0; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); set = scrollY; nudge = clamp(y - set, -1, 1); };
 addEventListener('scroll', () => { if (Math.abs(scrollY - set) > 1) nudge = 0; }, { passive: true });
 const app = { goTo, hold, at, target, put };
 

@@ -51,7 +51,7 @@ export default function laptop(app) {
 
   /* The screen can be used like a real one. A slow drag (or a slow wheel) reads the website, a quick flick moves on to the next ones. */
   const near = () => sec.classList.contains('is-near');
-  const aim = (pos, d, v, lo, hi, read = 1) => { const f = place(pos); if (f <= 0 && d < 0 || f >= N && d > 0) return pos + d; return lerp(spot(toF(clamp(toY(clamp(f, 0, N - .00001)) + d * read, 0, tops[N - 1] + run(N - 1)))), pos + d, smooth(lo, hi, Math.abs(v))); };
+  const aim = (pos, d, v, lo, hi, read = 1) => { const f = place(pos), Y = toY(clamp(f, 0, N - .00001)) + d * read, page = pos + d; return f <= 0 || f >= N || Y <= 0 || Y >= tops[N - 1] + run(N - 1) ? page : lerp(spot(toF(Y)), page, smooth(lo, hi, Math.abs(v))); };
   let wv = 0, wt = 0;
   app.wheel = d => {
     const e = d.event; if (e.type !== 'wheel' || !near() || !e.target.closest?.('.mac') || e.ctrlKey) return;

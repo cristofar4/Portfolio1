@@ -15,8 +15,8 @@
 
 /* the laptop, built in CSS 3D: a lid hinged on a base */
 .mac{position:absolute;z-index:3;left:50%;bottom:calc(var(--desk) + var(--mw)*.0118);width:var(--mw);height:calc(var(--mw)*.64);margin-left:calc(-45.2*var(--u));perspective:calc(150*var(--u));perspective-origin:50% 100%;transform-origin:0 100%;transform:translate(calc((1 - var(--k))*19*var(--u)),calc((1 - var(--k))*var(--mw)*.005)) scale(calc(.575 + var(--k)*.425))}
-.mac__rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(calc(17deg - var(--k)*17deg));transform-origin:50% 100%}
-.mac__lid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(var(--lid,9deg))}
+.mac__rig{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;transform:rotateY(calc(17deg - var(--k)*17deg));transform-origin:50% 100%}
+.mac__lid{position:absolute;inset:0;pointer-events:auto;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(var(--lid,9deg))}
 .mac__face,.mac__back{position:absolute;inset:0;border-radius:1.7% 1.7% .4% .4%/2.6% 2.6% .6% .6%;backface-visibility:hidden}
 .mac__face{background:#08080a;padding:1.15% 1.15% 2%;box-shadow:inset 0 0 0 calc(.09*var(--u)) #2b2c30}
 .mac__back{background:linear-gradient(160deg,#3a3b40,#17181b 55%,#222327);transform:rotateY(180deg) translateZ(1px)}
