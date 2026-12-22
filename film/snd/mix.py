@@ -1,20 +1,21 @@
 # The whole soundtrack: narration, music cut to picture, and an effect for everything that moves. usage: mix.py wide|tall
+# Effects and narration are written in SCENE time (each scene keeps the numbers it was built with); F() from edit.py says when a scene plays in the film.
 import os, sys, numpy as np, soundfile as sf, pyloudnorm as pyln
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; sys.path.insert(0,ROOT+'snd'); from lib import *
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; sys.path[:0]=[ROOT,ROOT+'snd']; from lib import *; from edit import T0,T1,film as F
 from scipy.ndimage import minimum_filter1d
-V=sys.argv[1]=='tall'; T0,DUR=-8.,72.; N=int(DUR*SR); PAD=6*SR
+V=sys.argv[1]=='tall'; DUR=T1-T0; N=int(DUR*SR); PAD=6*SR
 B={k:np.zeros((N+PAD,2)) for k in('fx','room','hall','bed','eng')}
-def put(x,t,g=0,p=None,room=None,hall=None,bus='fx'):
+def put(x,t,g=0,p=None,room=None,hall=None,bus='fx',film=False):
     if p is not None and x.ndim==1: x=pan(x,p)
     elif x.ndim==1: x=np.stack([x,x],1)
-    i=int(round((t-T0)*SR)); 
+    i=int(round(((t if film else F(t))-T0)*SR)); 
     if i<0: x=x[-i:]; i=0
     x=x[:N+PAD-i]*db(g); B[bus][i:i+len(x)]+=x
     if room is not None: B['room'][i:i+len(x)]+=x*db(room)
     if hall is not None: B['hall'][i:i+len(x)]+=x*db(hall)
 Eb=[note(n,o) for o in(4,5,6,7,8) for n in('D#','F#','G#','A#','C#')]
 def hitw(t,g=0,f=1.,w=1.,hall=-10): put(boom(w,f),t,g,0,hall=hall)
-def swish(t,peak,d=.5,g=-14,p=(-.6,.6),lo=300,hi=3200,end=700,room=-12,**k): put(whoosh(d,peak,lo,hi,end,((0,p[0]),(1,p[1])),**k),t-peak*d,g,room=room)   # t = the loudest moment
+def swish(t,peak,d=.5,g=-14,p=(-.6,.6),lo=300,hi=3200,end=700,room=-12,**k): put(whoosh(d,peak,lo,hi,end,((0,p[0]),(1,p[1])),**k),F(t)-peak*d,g,room=room,film=True)   # t = the loudest moment
 
 # ---------- -8 to 0: the question, the search, the click ----------
 for t,w,p,f in((-7.58,.62,-.45,1.10),(-7.49,.58,-.12,1.04),(-7.40,.72,.35,.98),(-7.21,.50,-.5,1.12)): swish(t,.86,.20,-20,(p*.3,p),500,3500,1200); put(slam(w,f),t,-7.5,p,room=-9,hall=-20)
@@ -117,12 +118,60 @@ put(bell(note('D#',6),.12,.5,.5),58.48,-15,.1,room=-9,hall=-12); put(sub(240,420
 put(bell(note('A#',6),.12,.5,.5),58.98,-16,.1,room=-9,hall=-12); [put(relay(1.7+.02*(i%5)),59.02+i*.022,-25,.05+.028*i,room=-13) for i in range(29)]
 put(breaker(1.25),62.5,-3,.1,room=-6,hall=-6); put(powerdown(.5,140,24),62.5,-13,hall=-10)
 
+# ---------- 100 to 104: a laptop opens in the dark, and the name comes on ----------
+def ticks(t,n,f=420,g=-17,st=.020,p=(-.6,.6),d=.2): [put(modal([(f+20*k)*q for q in(1,2.0,3.3)],[.055,.028,.012],[.8,.6,.4],d),t+k*st,g,p[0]+(p[1]-p[0])*k/max(1,n-1),room=-8,hall=-15) for k in range(n)]
+put(air(4.2,[(0,130),(.5,170),(1,260)],.5,[(0,0),(.2,.8),(.8,1),(1,0)],1.),100.02,-27,bus='bed'); put(servo(1.5,60,88,((0,0),(.08,.8),(.5,.35),(.9,.6),(1,0))),100.28,-27,0,room=-8,hall=-12); swish(100.95,.55,1.4,-17,(0,0),90,900,200); put(sub(40,78,.25,.5,1.2,1.4),100.30,-14,0,hall=-12)
+put(bell(note('D#',5),.5,1.4,.5),100.95,-22,-.1,hall=-7); put(bell(note('A#',5),.6,1.6,.5),101.20,-23,.15,hall=-7); [put(relay(1.5+.05*i),101.25+i*.045,-27,-.7+.1*i,room=-10) for i in range(14)]
+for i,t in enumerate((102,102.25,102.5,102.75,103)): p=-.6+.3*i; put(buzz(.04,120,5600),t-.06,-23,p,room=-10); put(breaker(.7),t,-9.5,p,room=-8,hall=-11); put(slam(.5,1.+.05*i),t,-12,p*.5,hall=-14); put(bell(Eb[(0,1,3,5,6)[i]+5],.2,.8,.7),t,-17,p,hall=-8)
+put(breaker(.5),102.97,-14,.1,room=-9,hall=-12); [put(relay(1.2+.08*i),103.1+i*.05,-19,-.3+.15*i,room=-10) for i in range(5)]; put(riser(1.9,note('D#',2),note('D#',4),1,.6),102.1,-14,hall=-13); swish(103.97,.93,.95,-8,(0,0),160,4800,3000)
+
+# ---------- 104 to 113.5: through the portfolio ----------
+hitw(104,-1.5,.95,1.15,-7); put(air(1.8,[(0,3400),(.3,1200),(1,220)],.9,[(0,1),(.25,.6),(1,0)],1.),104.,-9.5,hall=-10); put(shimmer(1.4,46,1500,7000,Eb,((0,1),(1,.2))),104.03,-11,hall=-6); [put(slam(.5,.85+.08*i),104.02+.03*i,-12,-.6+.3*i,room=-9) for i in range(5)]
+swish(104.95,.5,1.6,-17,(.7,-.7),170,1500,300); swish(105.86,.62,.42,-8,(0,0),260,4400,900); hitw(106.02,-11,1.15,.5,-11); put(slam(.8,.8),106.03,-9,0,room=-9); ticks(106.14,10)
+for i,t in enumerate((106.5,107,107.5)): swish(t+.10,.5,.34,-14,(0,0),500,3400,1100); put(relay(1.1+.1*i),t,-13,0,room=-10); put(slam(.4,1.1+.06*i),t+.01,-14,0,room=-10); [put(relay(2.0+.03*j),t+.03+j*.032,-25,(-1)**j*.2,room=-12) for j in range(8)]
+swish(107.5,.5,.3,-21,(-.3,.1),700,2600,900); swish(107.96,.9,.6,-10,(0,0),300,4200,2400); hitw(108,-7,1.05,.8,-9); put(shimmer(.8,20,2500,8000,Eb),108.02,-14,hall=-8); ticks(108.36,9,380)
+for i,t in enumerate((108.5,109,109.5,110)): p=(.4,-.4)[i%2]; put(slam(.75,.9+.05*i),t,-8.5,p*.4,room=-9,hall=-14); put(relay(1.1+.07*i),t+.01,-11,p,room=-9); put(bell(Eb[(2*i)%7+5],.12,.4,.7),t+.01,-19,p,hall=-9); swish(t+.06,.45,.32,-15,(.6,-.6),380,3300,900)
+swish(110.04,.62,.46,-8,(0,0),260,4400,900); put(slam(.9,.75),110.22,-8.5,0,room=-9,hall=-13); [put(relay(.9+.06*i),110.20+i*.035,-17,np.sin(i*2.1)*.8,room=-9) for i in range(11)]; ticks(110.82,6,300,-16,.02,(.2,.6) if not V else (-.3,.1)); swish(111.15,.5,.5,-24,(.7,0),700,3600,1400)
+put(mouse(),111.495,-4,0,room=-13); put(bell(note('D#',6),.12,.5,.6),111.5,-15,0,room=-9,hall=-11); swish(111.93,.75,.46,-9,(-.2,.1),260,4200,1600); hitw(112.0,-7,1.,.8,-9)
+put(riser(1.15,note('D#',3),note('D#',5),1,.6),112.28,-12,hall=-12); put(sub(70,30,.3,.5,1.2,2.),112.4,-13,0); swish(113.30,.9,.95,-8,(0,0),140,3600,500); put(boom(.6,.7,1.2),113.44,-12,0,hall=-10)
+
+# ---------- 113.5 to 116: back out of the screen, and the lid shuts ----------
+swish(114.0,.3,1.1,-17,(0,0),300,1800,240); swish(114.72,.5,.6,-19,(0,0),500,2600,900); [put(relay(1.9+.02*(j%4)),114.38+j*.055,-23,.2,room=-10) for j in range(14)]
+swish(115.46,.86,.42,-12,(0,0),110,1300,260); put(slam(1.5,.62),115.52,-4,0,room=-6,hall=-9); put(boom(.5,.9,1.2),115.52,-11,0,hall=-9); put(modal([210,480,1100,2600],[.04,.03,.02,.01],[.8,.6,.5,.3],.2),115.522,-10,0,room=-8); put(buzz(.10,100,3800),115.56,-27,0,hall=-12); put(bell(note('D#',5),.6,1.6,.4),115.56,-21,0,hall=-6)
+
+# ---------- 120 to 128: one website, every screen ----------
+hitw(120,-6,1.05,.8,-9); put(air(1.1,[(0,3800),(1,500)],.8,[(0,1),(.3,.4),(1,0)],1.),120,-14,hall=-11); put(relay(1.6),120.3,-16,-.4,room=-10); put(relay(1.8),120.38,-17,.4,room=-10)
+for i,t in enumerate((120.5,121,121.5,122)): put(servo(.34,260+60*i,420+90*i),t,-19,.1,room=-10); swish(t+.2,.6,.36,-14,(.6,0),420,3600,1400); [put(relay(2.1+.05*j),t+.02+j*.030,-25,.1,room=-12) for j in range(10)]; put(slam(.62,1.+.07*i),t+.32,-9,0,room=-9,hall=-14); put(bell(Eb[(0,1,2,4)[i]+6],.14,.5,.7),t+.32,-17,0,hall=-9)
+put(breaker(.7),122.46,-11,0,room=-9,hall=-13); put(slam(.5,1.3),122.52,-12,0,room=-9); swish(122.72,.6,.42,-12,(-.2,.1 if V else .7),300,3400,900)
+q=dict(pho=.1,tab=.5,lap=-.3) if V else dict(pho=.7,tab=.45,lap=-.55); put(slam(.7,1.15),122.85,-8,q['pho'],room=-9,hall=-13); put(slam(.85,1.),123.,-7.5,q['tab'],room=-9,hall=-13); put(slam(1.1,.85),123.25,-6,q['lap'],room=-8,hall=-12); put(slam(1.3,.65),123.5,-5,0,room=-8,hall=-11); hitw(123.5,-6,1.,.9,-9); [swish(t-.02,.85,.24,-17,(0,0),300,2600,900) for t in(123.,123.25,123.5)]
+hitw(124,-6,1.05,.8,-9); ticks(124.14 if V else 124.06,12,340,-14,.022); [put(slam(.4,1.1+.02*k),124.2+k*.022,-19,-.5+.09*k,room=-9) for k in range(12) if V]
+for i,t in enumerate((124.5,125,125.5,126,126.5)): [put(relay(1.+.07*i+.12*j),t+j*.012,-14,a,room=-9) for j,a in enumerate((-.6,0,.45,.75))]; put(slam(.7,.9+.04*i),t,-9,0,room=-10,hall=-14); put(bell(Eb[(i*2)%8+5],.1,.4,.8),t+.01,-18,(-.5,.5)[i%2],hall=-10)
+put(breaker(.95),127.,-7,0,room=-8,hall=-9); put(powerdown(.5,240,30),127.,-14,hall=-11); put(breaker(.75),127.25,-9,q['lap'],room=-8,hall=-9); put(breaker(.65),127.5,-10,q['tab'],room=-8,hall=-9); swish(127.08,.5,.5,-18,(-.2,.2),260,1900,400); swish(127.62,.6,.9,-17,(-.3,.2),160,1500,300); put(breaker(.6),127.84,-8.5,.05,room=-7,hall=-7)
+
+# ---------- 128 to 136: 2:47 in the morning ----------
+def vib(d):
+    """a phone buzzing on a wooden table"""
+    t=tt(d); a=2*np.pi*157*t; x=np.tanh(3*np.sin(a))*.5+.35*np.sin(2*a+.4)+.25*np.sin(3*a)+.18*np.sin(5*a); x*=1+.22*np.sin(2*np.pi*23*t); n=flt(R.standard_normal(len(t)),'high',900)*np.clip(np.sin(a),0,1)**6*.55; x=peq(peq(x+n,330,8,2.5),1250,5,2.); return ends(x*.42,.018,.05)
+put(air(8.,[(0,260),(.5,320),(1,900)],.7,[(0,0),(.1,.7),(.6,.6),(1,.9)],.9),128.02,-32,bus='bed'); cr=lambda f: ends(np.sin(2*np.pi*f*tt(.052))*(.5+.5*np.sign(np.sin(2*np.pi*58*tt(.052)))))
+for k in range(12): [put(cr(4300+(k%2)*230),128.25+k*.43+j*.068,-38-k*.6,(-.7,.6)[k%2],room=-12) for j in range(3)]
+[put(relay((.72,.60)[i%2]),t,-22,-.35,room=-8,hall=-10) for i,t in enumerate((128.5,129.,129.5))]; ticks(128.18,13,220,-24,.035,(-.5,.5),.25)
+TM=[2,3,3.5,4,4.5,4.75,5,5.25,5.5,5.625,5.75,5.875,6,6.125,6.25,6.375,6.5,6.625,6.75,6.875,7,7.125,7.25,7.375,7.5,7.6]
+for i,x in enumerate(TM):
+    t=128+x; a=(0,.45,-.45,.5,-.1,-.6,.6,.1)[i%8]*(.35 if V else 1); put(vib(.30 if i<4 else .15),t,(-8 if i<4 else -13-.25*i),.03,room=-10,hall=-18); swish(t+.11,.5,.26,-16-(i>3)*2-(i>8)*2,(0,a),600,3600,1500); f=Eb[min(23,5+int(i*.62))]; put(bell(f,.22,.8,.6),t+.02,-13-(i>3)*1.5-(i>8)*2.,a,room=-9,hall=-8)
+    if i==0: put(bell(note('A#',5),.3,1.1,.5),t+.13,-13,.1,room=-9,hall=-8)
+    if i<4: put(slam(.35,1.4),t+.30,-19,a,room=-9)
+t=131.; dt=.25
+while t<135.8: put(relay(1.45 if int(t*40)%2 else 1.3),t,-25-1.2*(t-131)*.6,-.25+.1*np.sin(t*9),room=-10); t+=dt; dt=max(.026,dt*.93)
+put(riser(3.95,note('D#',2),note('D#',4),.9,.6),132.03,-14,hall=-12); put(air(2.6,[(0,500),(1,5200)],1.,[(0,0),(.7,.6),(1,1)],1.),133.38,-20,hall=-10); put(shimmer(2.0,60,1800,8000,Eb,((0,.1),(1,1))),133.9,-15,hall=-7)
+for t,f,p in((134.2,3300,-.7),(134.32,3700,-.7),(134.44,3450,-.7),(134.95,4100,.8),(135.05,4400,.8),(135.35,3600,-.4),(135.46,3950,-.4)): put(chirp(f),t,-25,p,room=-10,hall=-10)
+swish(135.97,.95,1.0,-8,(0,0),220,5200,4000); hitw(50.0,-5,1.05,.85,-8); put(air(1.5,[(0,4600),(.3,1700),(1,320)],1.,[(0,1),(.2,.6),(1,0)],1.),50.,-13,hall=-9)
+
 # ---------- narration ----------
-VO=dict(a=-7.90,b=-3.80); VO.update({'1':1.2,'2':7.85,'3':14.3,'4':18.3,'5':22.35,'6':26.3,'7':36.5,'9':50.4}); vo=np.zeros(N+PAD); lines=[]
+VO=dict(a=-7.90,b=-3.80); VO.update({'1':1.2,'2':7.85,'3':14.3,'4':18.3,'5':22.35,'6':26.3,'7':36.5,'9':50.4,'c1':100.5,'c2a':105.80,'c2b':107.95,'c2c':110.42,'d1':123.30,'d2a':128.60,'d2b':130.04}); vo=np.zeros(N+PAD); lines=[]
 def voice(k): y,s=sf.read(f'{ROOT}vo/af_heart_{k}.wav'); return resample_poly(y,SR,s)
 for k,t in list(VO.items()):
     lines.append((k,t,voice(k)))
-y=voice('8'); c=int(2.05*SR); lines+=[('8a',42.5,ends(y[:c],0,.02)),('8b',44.74,np.r_[np.zeros(c),ends(y[c:],.01,.01)])]
+y=voice('8'); c=int(2.05*SR); lines+=[('8a',42.5,ends(y[:c],0,.02)),('8b',44.74,np.r_[np.zeros(c),ends(y[c:],.01,.01)])]; lines=[(k,F(t),y) for k,t,y in lines]   # from here on: film time
 if len(sys.argv)>2 and sys.argv[2]=='where': print([(k,t) for k,t,_ in lines]); raise SystemExit
 met=pyln.Meter(SR,block_size=.2)
 for k,t,y in lines:
@@ -151,9 +200,17 @@ def stop(x,t):                                        # the record is stopped by
     k=int((-.5-t[0])*SR); n=int(.46*SR); u=np.arange(n)/n; pos=k+np.cumsum((1-u)**1.4); y=np.zeros_like(x); y[:k]=x[:k]; m=min(n,len(x)-k); p=np.clip(pos[:m],0,len(x)-2); i=p.astype(int); f=(p-i)[:,None]; y[k:k+m]=(x[i]*(1-f)+x[i+1]*f)*((1-u[:m])**.35)[:,None]; return y
 cut(-2.5,-.01,161.5,-1.0,.02,.01,stop)
 cut(.0,42,152,0,1.4,.02,lambda x,t:lowpass([(0,900),(5.6,1500),(7.8,4200),(9.4,16000),(10,20000),(40.2,20000),(41.9,340)])(x,t)*(np.interp(t,[0,9.4,10,10.02,40.2,41.95],[db(3.5),db(3.5),1,1,1,db(-9)]))[:,None])
-cut(42,47.62,130,3.,.4,.10)
-cut(48,58,216,0,.006,.015); cut(58,64,226,.5,.004,.02,lambda x,t:lowpass([(58,20000),(62.45,20000),(62.62,700),(63.9,200)])(x,t)*np.interp(t,[58,62.45,62.6,63.9],[1,1,db(-5),0])[:,None])
-full=np.interp(np.arange(N+PAD)/SR+T0,[-8,-2.6,-2.4,-.5,0,9.8,10,41,42,47.9,48,58,62.5,64],[5,5,8,8,5,5,10,10,6,6,10,10,4,2]); ride=np.interp(np.arange(N+PAD)/SR+T0,[-8,-6,-2.6,-2.45,-.5,0,3.5,5.6,9.7,9.98,10.02,26,27.9,28.05,29.85,30,41,42,42.6,47.6,48,54,58,62.5],[-4.5,-3.8,-2.6,1.5,1.5,-5.5,-5.5,-4.2,-3.0,-3.0,1.2,.6,.2,-4.5,-4.5,1.0,.6,-3.5,-6.5,-6.0,1.2,1.0,1.4,0]); M*=db(ride-full*duck)[:,None]; dip=peq(M,2400,-4.5,.6); M=M*(1-duck[:,None])+dip*duck[:,None]
+cut(42,46,158,2.5,.5,.012,lowpass([(42,480),(43.9,900),(45,3500),(45.9,14000),(46,20000)]))
+def laptop(x,t):                                      # in the open, then down the visor, then out of the laptop's own small speakers until the lid shuts
+    a=lowpass([(46,20000),(54.7,20000),(55.42,420),(58,420)])(x,t); m=flt(flt(x.mean(1),'high',330),'low',5200); m=np.stack([m,m],1)*1.25; m=m+oaconvolve(m,ir(.35,.008,.8,seed=6),axes=0)[:len(m)]*.35; m=lowpass([(46,6000),(57.1,6000),(57.46,260),(58,200)])(m,t); w=smooth([(55.46,0),(55.72,1)],t)[:,None]; g=np.interp(t,[46,54.7,55.4,55.5,57.1,57.5],[1,1,db(-3),1,1,db(-10)])[:,None]; return (a*(1-w)+m*w)*g
+cut(46,57.52,194,0,.006,.02,laptop)
+cut(58,63.62,130,3.,.4,.10)
+cut(64,66,216,0,.006,.012); cut(66,74.05,210,0,.006,.05,lambda x,t:lowpass([(66,20000),(73,20000),(73.3,5200),(73.55,1700),(74,420)])(x,t)*np.interp(t,[66,73,73.9,74.05],[1,1,db(-8),0])[:,None])
+cut(74,78.15,234,3.,.6,.3,lowpass([(74,520),(76,700),(78.2,1300)])); cut(77.85,82,157.85,3.,.3,.012,lowpass([(77.8,1100),(80,3600),(81.6,15000),(82,20000)]))
+cut(82,90,218,0,.006,.015); cut(90,96,226,.5,.004,.02,lambda x,t:lowpass([(90,20000),(94.45,20000),(94.62,700),(95.9,200)])(x,t)*np.interp(t,[90,94.45,94.6,95.9],[1,1,db(-5),0])[:,None])
+def auto(k): return np.interp(np.arange(N+PAD)/SR+T0,*zip(*k))
+full=auto([(-8,5),(-2.6,5),(-2.4,8),(-.5,8),(0,5),(9.8,5),(10,10),(41,10),(42,5),(45.9,5),(46,10),(55,10),(55.5,6),(63.9,6),(64,10),(73.9,10),(74.1,5),(81.9,6),(82,10),(90,10),(94.5,4),(96,2)])
+ride=auto([(-8,-4.5),(-6,-3.8),(-2.6,-2.6),(-2.45,1.5),(-.5,1.5),(0,-5.5),(3.5,-5.5),(5.6,-4.2),(9.7,-3),(9.98,-3),(10.02,1.2),(26,.6),(27.9,.2),(28.05,-4.5),(29.85,-4.5),(30,1.),(41,.6),(42,-3.5),(42.1,-3),(45.8,0),(45.99,0),(46.01,1.4),(54.8,1.),(55.5,.5),(57.5,.5),(58,-4),(58.6,-6.5),(63.6,-6),(64,1.2),(66,1.3),(73,1.1),(74,-2),(74.2,-4),(78,-3),(81.95,1),(82.01,1.2),(86,1.),(90,1.4),(94.5,0)]); M*=db(ride-full*duck)[:,None]; dip=peq(M,2400,-4.5,.6); M=M*(1-duck[:,None])+dip*duck[:,None]
 
 # ---------- together ----------
 room=oaconvolve(B['room'],ir(.42,.006,1.1,seed=3),axes=0)[:N+PAD]; hall=oaconvolve(flt(B['hall'],'high',90),ir(2.3,.022,.9,seed=4),axes=0)[:N+PAD]
@@ -172,7 +229,7 @@ M2=pyln.Meter(SR);
 raw=mix; gain=-14-M2.integrated_loudness(mix)
 for _ in range(5):
     mix=limit(raw*db(gain),db(-1.4)); gain+=-14-M2.integrated_loudness(mix)
-g=limit.gr; o=[(round(i*.5-8,1),round(float(g[int(i*.5*SR):int((i*.5+.5)*SR)].min()),1)) for i in range(144)]; print('gain',round(gain,1),'dB; limiter works hardest at',sorted(o,key=lambda q:q[1])[:12]); print('time with more than 3 dB taken off:',round(float((g<-3).mean()*72),2),'s')
+g=limit.gr; o=[(round(i*.5-8,1),round(float(g[int(i*.5*SR):int((i*.5+.5)*SR)].min()),1)) for i in range(int(DUR*2))]; print('gain',round(gain,1),'dB; limiter works hardest at',sorted(o,key=lambda q:q[1])[:12]); print('time with more than 3 dB taken off:',round(float((g<-3).mean()*DUR),2),'s')
 k=int(.03*SR); mix[-k:]*=np.linspace(1,0,k)[:,None]; mix[:240]*=np.linspace(0,1,240)[:,None]
 sf.write(f'{ROOT}snd/{sys.argv[1]}.wav',mix,SR,subtype='PCM_24'); 
 for k,x in parts.items(): sf.write(f'{ROOT}snd/part-{k}.wav',(x[:N]*.5).astype(np.float32),SR,subtype='FLOAT')

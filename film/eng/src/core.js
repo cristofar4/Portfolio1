@@ -187,7 +187,7 @@ export const picture = async (url, o = {}) => { const b = await bitmap(url, o); 
 /** numbered frames that behave like a video, exact to the frame */
 export class Reel {
   constructor(url, n, o = {}) { this.url = url; this.n = n; this.i = -1; this.tex = setup(new T.Texture(), { ani: 4, ...o }); }
-  async at(i) { i = clamp(Math.round(i), 1, this.n); if (i === this.i) return; const b = await bitmap(this.url(i)), o = this.tex.image; b.held = (b.held || 0) + 1; this.i = i; this.tex.image = b; this.tex.needsUpdate = true; if (o?.held && !--o.held && o.gone) bye(o); }
+  async at(i) { i = clamp(Math.round(i), 1, this.n); if (i === this.i) return; const b = await bitmap(this.url(i)), o = this.tex.image; b.held = (b.held || 0) + 1; this.i = i; if (o && (o.width !== b.width || o.height !== b.height)) this.tex.dispose(); this.tex.image = b; this.tex.needsUpdate = true; if (o?.held && !--o.held && o.gone) bye(o); }
 }
 export const drawn = (w, h, fn, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x, w, h); const t = new T.CanvasTexture(c); setup(t, o); t.flipY = true; t.needsUpdate = true; t.redraw = f => { f(x, w, h); t.needsUpdate = true; }; return t; };
 

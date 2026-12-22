@@ -1,6 +1,6 @@
-# finds single broken frames: a block of the picture that jumps away and straight back again. flick.py wide|tall [first last]
+# finds single broken frames: a block of the picture that jumps away and straight back again. flick.py wide|tall|<folder> [first last]
 import sys, glob, os, numpy as np, cv2
-v=sys.argv[1]; F=sorted(glob.glob(f'out/{v}/*.jpg')); ids=[int(os.path.basename(f)[:-4]) for f in F]; a=int(sys.argv[2]) if len(sys.argv)>2 else 0; b=int(sys.argv[3]) if len(sys.argv)>3 else 9999
+v=sys.argv[1]; F=sorted(glob.glob(f'{v}/*.jpg' if os.path.isdir(v) else f'out/{v}/*.jpg')); ids=[int(os.path.basename(f)[:-4]) for f in F]; a=int(sys.argv[2]) if len(sys.argv)>2 else 0; b=int(sys.argv[3]) if len(sys.argv)>3 else 9999
 P={}; bad=[]
 for i,f in zip(ids,F):
     if a<=i<=b:
