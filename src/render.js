@@ -315,7 +315,7 @@ const reel = () => `
 </dialog>`;
 
 // absolute address for link previews: site.url, or the Vercel domain at build time
-const home = (site.url || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '.')).replace(/\/$/, '') + '/';
+const home = (site.url || `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'portfolio1-five-gules-77.vercel.app'}`).replace(/\/$/, '') + '/';
 
 export const page = html => {
   const body = [nav(), '<main>', hero(), laptop(), wall(), cases(), tunes(), who(), contact(), film(), '</main>', footer(), reel(), player()].join('\n');
